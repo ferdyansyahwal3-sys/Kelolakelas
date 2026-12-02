@@ -42,6 +42,8 @@ export interface DefPaket {
   /** Harga per bulan selama promo peluncuran berlaku. */
   hargaPromo: number;
   sorot: boolean;
+  /** Teks kecil di kartu sorot: rentang pemakaian dari batas paket, bukan klaim popularitas. */
+  badge?: string;
   batas: BatasPaket;
   sorotan: string[];
 }
@@ -53,37 +55,37 @@ export const PAKET: Record<PlanKey, DefPaket> = {
     key: "guru_mulai", jenis: "guru_les", nama: "Mulai", tagline: "Untuk mulai merapikan jadwal dan tagihan.",
     hargaNormal: 59_000, hargaPromo: 32_000, sorot: false,
     batas: { pelatih: 1, murid: 10, slot: 5, paketJual: 2, rekening: 1, cabang: 1, staf: 0, wa: { mode: "tidak", kuota: null } },
-    sorotan: ["10 murid aktif", "5 slot jadwal, 2 paket yang dijual", "Halaman usaha, pendaftaran, bukti bayar, absensi", "1 rekening, 1 tema", "Ekspor data kapan saja"],
+    sorotan: ["10 murid aktif", "5 slot jadwal dan 2 paket les", "Halaman usaha, pendaftaran, bukti bayar, absensi", "1 rekening", "Ekspor data kapan saja"],
   },
   guru_tumbuh: {
     key: "guru_tumbuh", jenis: "guru_les", nama: "Tumbuh", tagline: "Untuk guru les yang muridnya makin banyak.",
-    hargaNormal: 120_000, hargaPromo: 59_000, sorot: true,
+    hargaNormal: 120_000, hargaPromo: 59_000, sorot: true, badge: "Cocok untuk 11 sampai 100 murid",
     batas: { pelatih: 1, murid: 100, slot: 30, paketJual: 10, rekening: 3, cabang: 1, staf: 0, wa: { mode: "manual", kuota: null } },
-    sorotan: ["100 murid aktif", "30 slot jadwal, 10 paket yang dijual", "Promo dan referral", "Catatan perkembangan murid", "Pemberitahuan ke murid + template WA", "3 rekening, 3 tema"],
+    sorotan: ["100 murid aktif", "30 slot dan 10 paket les", "Promo dan referral", "Catatan perkembangan murid", "Pemberitahuan ke murid dan template WA", "3 rekening"],
   },
   guru_penuh: {
-    key: "guru_penuh", jenis: "guru_les", nama: "Penuh", tagline: "Tanpa batas, dengan otomasi.",
+    key: "guru_penuh", jenis: "guru_les", nama: "Penuh", tagline: "Tanpa batas jumlah murid, slot, dan paket.",
     hargaNormal: 200_000, hargaPromo: 99_000, sorot: false,
     batas: { pelatih: 1, murid: INF, slot: INF, paketJual: INF, rekening: 5, cabang: 1, staf: 0, wa: { mode: "otomatis", kuota: null } },
-    sorotan: ["Murid, slot, dan paket tanpa batas", "Pengingat WA otomatis (segera hadir)", "Invoice PDF dan laporan bulanan (segera hadir)", "Sembunyikan merek, warna aksen sendiri", "Setup dibantu, dukungan prioritas"],
+    sorotan: ["Murid, slot, dan paket tanpa batas", "Semua fitur paket Tumbuh", "5 rekening", "Panduan dan dukungan lewat WA"],
   },
   agensi_tim: {
-    key: "agensi_tim", jenis: "agensi", nama: "Tim", tagline: "Tim kecil yang mulai terstruktur.",
+    key: "agensi_tim", jenis: "agensi", nama: "Tim", tagline: "Untuk tim kecil yang mulai terstruktur.",
     hargaNormal: 405_000, hargaPromo: 199_000, sorot: false,
     batas: { pelatih: 3, murid: 60, slot: 30, paketJual: 10, rekening: 3, cabang: 1, staf: 0, wa: { mode: "manual", kuota: null } },
-    sorotan: ["3 pelatih, 60 murid aktif", "Undang pelatih + halaman jadwal pelatih", "Bagi hasil dan gaji pelatih", "Ganti pelatih sekali jadwal", "Pemberitahuan per pelatih dan per sesi", "30 slot jadwal, 10 paket yang dijual"],
+    sorotan: ["3 pelatih dan 60 murid aktif", "Undang pelatih dan halaman jadwal pelatih", "Bagi hasil dan gaji pelatih", "Ganti pelatih sekali jadwal", "Pemberitahuan per pelatih dan per sesi", "30 slot dan 10 paket les"],
   },
   agensi_klub: {
-    key: "agensi_klub", jenis: "agensi", nama: "Klub", tagline: "Klub dengan banyak pelatih dan murid.",
-    hargaNormal: 810_000, hargaPromo: 399_000, sorot: true,
+    key: "agensi_klub", jenis: "agensi", nama: "Klub", tagline: "Untuk klub dengan banyak pelatih dan murid.",
+    hargaNormal: 810_000, hargaPromo: 399_000, sorot: true, badge: "Cocok untuk 4 sampai 7 pelatih",
     batas: { pelatih: 7, murid: 150, slot: 100, paketJual: 20, rekening: 3, cabang: 1, staf: 1, wa: { mode: "otomatis", kuota: 300 } },
-    sorotan: ["7 pelatih, 150 murid aktif", "Semua fitur paket Tim", "Rekap per pelatih + ekspor gaji", "Pengingat WA otomatis 300 pesan/bulan (segera hadir)", "Invoice PDF dan laporan bulanan (segera hadir)", "1 staf admin, setup dibantu, dukungan prioritas"],
+    sorotan: ["7 pelatih dan 150 murid aktif", "Semua fitur paket Tim", "Rekap per pelatih dan ekspor gaji", "100 slot dan 20 paket les", "Panduan dan dukungan lewat WA"],
   },
   agensi_jaringan: {
-    key: "agensi_jaringan", jenis: "agensi", nama: "Jaringan", tagline: "Beberapa cabang, banyak staf.",
+    key: "agensi_jaringan", jenis: "agensi", nama: "Jaringan", tagline: "Untuk beberapa pelatih dalam jumlah besar.",
     hargaNormal: 1_620_000, hargaPromo: 799_000, sorot: false,
     batas: { pelatih: 25, murid: 1000, slot: 500, paketJual: 60, rekening: 10, cabang: 10, staf: 10, wa: { mode: "otomatis", kuota: 1500 } },
-    sorotan: ["25 pelatih, 1.000 murid aktif", "Semua fitur paket Klub", "10 cabang + dashboard lintas cabang (segera hadir)", "10 staf admin dengan hak akses terpisah (segera hadir)", "Audit log, domain sendiri, impor Excel (segera hadir)", "Pengingat WA 1.500 pesan/bulan (segera hadir), nomor dukungan khusus"],
+    sorotan: ["25 pelatih dan 1.000 murid aktif", "Semua fitur paket Klub", "500 slot dan 60 paket les", "10 rekening"],
   },
 };
 
@@ -153,8 +155,6 @@ export function hargaPeriode(plan: PlanKey, periode: "bulanan" | "tahunan", seka
   return { bulan, total, normalTotal, promo: total < normalTotal };
 }
 
-export const persenHemat = (plan: PlanKey) => Math.round((1 - PAKET[plan].hargaPromo / PAKET[plan].hargaNormal) * 100);
-
 export interface SisaWaktu { habis: boolean; jam: number; menit: number; detik: number; totalDetik: number }
 /** Sisa waktu menuju `targetMs` (kosong/lewat = habis). */
 export function sisaWaktu(sekarangMs: number, targetMs: number | null): SisaWaktu {
@@ -181,7 +181,7 @@ export const angkaBatas = (n: number) => (n === INF ? "Tak terbatas" : n.toLocal
 
 // ---------- Tabel perbandingan ----------
 export type Sel = boolean | string;
-export interface BarisBanding { label: string; nilai: [Sel, Sel, Sel]; segera?: boolean }
+export interface BarisBanding { label: string; nilai: [Sel, Sel, Sel] }
 export interface KelompokBanding { judul: string; baris: BarisBanding[] }
 
 const batasBaris = (jenis: Jenis, label: string, kunci: KunciBatas): BarisBanding => {
@@ -197,16 +197,11 @@ export const BANDING: Record<Jenis, KelompokBanding[]> = {
       { label: "Catatan perkembangan murid", nilai: [false, true, true] },
       { label: "Pemberitahuan ke murid di portal", nilai: [false, true, true] },
       { label: "Template pesan WA bisa diubah", nilai: [false, true, true] },
-      { label: "Pengingat WA", nilai: [false, "Tombol manual", "Otomatis"], segera: true },
-      { label: "Invoice PDF", nilai: [false, false, true], segera: true },
-      { label: "Laporan bulanan", nilai: [false, false, true], segera: true },
-      { label: "Sembunyikan \"Dibuat dengan KelolaKelas\"", nilai: [false, false, true], segera: true },
-      { label: "Setup dibantu", nilai: [false, false, true] },
-      { label: "Dukungan", nilai: ["Panduan", "Chat WA jam kerja", "Prioritas"] },
+      { label: "Dukungan lewat WA", nilai: [true, true, true] },
     ] },
   ],
   agensi: [
-    { judul: "Batas", baris: [batasBaris("agensi", "Pelatih", "pelatih"), batasBaris("agensi", "Murid aktif", "murid"), batasBaris("agensi", "Slot jadwal aktif", "slot"), batasBaris("agensi", "Paket yang dijual", "paketJual"), batasBaris("agensi", "Rekening pembayaran", "rekening"), batasBaris("agensi", "Cabang", "cabang"), { label: "Staf admin (hak akses terpisah)", nilai: [false, "1 staf", "10 staf"], segera: true }, { label: "Tema tampilan", nilai: ["3", "3", "3 + warna aksen sendiri"] }] },
+    { judul: "Batas", baris: [batasBaris("agensi", "Pelatih", "pelatih"), batasBaris("agensi", "Murid aktif", "murid"), batasBaris("agensi", "Slot jadwal aktif", "slot"), batasBaris("agensi", "Paket yang dijual", "paketJual"), batasBaris("agensi", "Rekening pembayaran", "rekening"), { label: "Tema tampilan", nilai: ["3", "3", "3 + warna aksen sendiri"] }] },
     { judul: "Fitur tim", baris: [
       { label: "Undang pelatih + halaman jadwal pelatih", nilai: [true, true, true] },
       { label: "Bagi hasil dan gaji pelatih", nilai: [true, true, true] },
@@ -214,25 +209,17 @@ export const BANDING: Record<Jenis, KelompokBanding[]> = {
       { label: "Pemberitahuan per pelatih dan per sesi", nilai: [true, true, true] },
       { label: "Rekap per pelatih", nilai: ["Dasar", true, true] },
       { label: "Ekspor gaji pelatih", nilai: [false, true, true] },
-      { label: "Dashboard dan rekap lintas cabang", nilai: [false, false, true], segera: true },
-      { label: "Riwayat aktivitas (audit log)", nilai: [false, false, true], segera: true },
-      { label: "Link atau domain sendiri", nilai: [false, false, true], segera: true },
     ] },
     { judul: "Fitur umum", baris: [
       { label: "Promo, referral, catatan perkembangan", nilai: [true, true, true] },
       { label: "Pemberitahuan murid dan template WA", nilai: [true, true, true] },
-      { label: "Pengingat WA", nilai: ["Tombol manual", "Otomatis, 300 pesan/bulan", "Otomatis, 1.500 pesan/bulan"], segera: true },
-      { label: "Invoice PDF dan laporan bulanan", nilai: [false, true, "Ya + laporan per cabang"], segera: true },
-      { label: "Impor murid dari Excel/CSV", nilai: [false, false, true], segera: true },
-      { label: "Sembunyikan \"Dibuat dengan KelolaKelas\"", nilai: [false, false, true], segera: true },
-      { label: "Setup dibantu", nilai: [false, "Jadwal dan paket awal", "Ditambah migrasi data lama"] },
-      { label: "Dukungan", nilai: ["Chat WA jam kerja", "Prioritas", "Prioritas + nomor khusus"] },
+      { label: "Dukungan lewat WA", nilai: [true, true, true] },
     ] },
   ],
 };
 
 /** Ada di semua paket. */
 export const INTI = [
-  "Beranda usaha publik dan link pendaftaran", "Slot dan kuota yang dihitung otomatis", "Bayar dan unggah bukti, ACC oleh pemilik",
+  "Beranda usaha publik dan link pendaftaran", "Slot dan kuota yang dihitung sistem", "Bayar dan unggah bukti, ACC oleh pemilik",
   "Portal murid tanpa akun", "Sesi, absensi hadir/izin/alpa, sesi pengganti", "Tagihan dan rekap pemasukan", "Aturan sesi dan syarat milik usahamu", "Ekspor CSV kapan saja",
 ];

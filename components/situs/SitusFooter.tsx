@@ -1,5 +1,6 @@
 import { LogoK } from "@/components/LogoK";
 import Link from "next/link";
+import { EMAIL_KONTAK } from "@/lib/situs";
 
 export function SitusFooter() {
   return (
@@ -17,7 +18,7 @@ export function SitusFooter() {
           <Link href="/syarat">Syarat Layanan</Link>
         </nav>
       </div>
-      <span className="meta">© {new Date().getFullYear()} KelolaKelas</span>
+      <span className="meta">© {new Date().getFullYear()} KelolaKelas · Kontak: <a href={`mailto:${EMAIL_KONTAK}`} className="link">{EMAIL_KONTAK}</a></span>
     </footer>
   );
 }

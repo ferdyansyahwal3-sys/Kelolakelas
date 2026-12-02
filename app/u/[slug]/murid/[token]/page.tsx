@@ -8,7 +8,9 @@ import { PESAN_TERLALU_SERING } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic"; // halaman pribadi: tidak pernah di-cache
 
-export const metadata: Metadata = { title: "Portal murid", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export function generateMetadata({ params }: { params: { slug: string; token: string } }): Metadata {
+  return { title: "Portal murid", robots: { index: false, follow: false }, referrer: "no-referrer", manifest: `/u/${params.slug}/murid/${params.token}/manifest.webmanifest` };
+}
 
 export default async function Portal({ params }: { params: { slug: string; token: string } }) {
   // Token tidak valid, tak dikenal, dicabut, atau milik usaha lain sama-sama 404, supaya tidak bisa dipakai menebak.

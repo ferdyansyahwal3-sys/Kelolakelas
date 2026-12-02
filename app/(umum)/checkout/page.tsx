@@ -4,11 +4,9 @@ import { redirect } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { SitusFooter } from "@/components/situs/SitusFooter";
 import { SitusNav } from "@/components/situs/SitusNav";
-import { JENIS, PAKET, TRIAL_HARI, adalahPlan, fasePromo, hargaPeriode, persenHemat, rupiah, singkatRupiah } from "@/lib/paketLangganan";
-import { konfigUntukHalaman } from "@/lib/situs";
+import { JENIS, PAKET, PROMO_PELANGGAN, TRIAL_HARI, adalahPlan, fasePromo, hargaPeriode, rupiah, singkatRupiah } from "@/lib/paketLangganan";
 
-// Harga bergantung pada jadwal promo (waktu sekarang), jadi dirender tiap permintaan. Halaman transaksi tidak diindeks.
-export const dynamic = "force-dynamic";
+// Halaman transaksi tidak diindeks. Harga tetap (sama dengan yang ditagih di panel).
 export const metadata: Metadata = { title: "Checkout · KelolaKelas", robots: { index: false } };
 
 type Periode = "bulanan" | "tahunan";
@@ -17,18 +15,16 @@ type Periode = "bulanan" | "tahunan";
  * Ringkasan pesanan sebelum membuat akun. Pembayaran sendiri dilakukan di panel (menu Langganan) setelah akun dan usaha dibuat,
  * jadi halaman ini hanya merangkum paket dan total, lalu meneruskan ke pendaftaran usaha.
  */
-export default function Checkout({ searchParams }: { searchParams: { paket?: string; periode?: string; promo?: string } }) {
+export default function Checkout({ searchParams }: { searchParams: { paket?: string; periode?: string } }) {
   if (!adalahPlan(searchParams.paket)) redirect("/harga");
   const key = searchParams.paket;
   const periode: Periode = searchParams.periode === "tahunan" ? "tahunan" : "bulanan";
-  const dev = process.env.NODE_ENV !== "production";
   const sekarang = Date.now();
-  const konfig = konfigUntukHalaman(searchParams.promo, sekarang, dev);
+  const konfig = PROMO_PELANGGAN;
   const p = PAKET[key];
   const h = hargaPeriode(key, periode, sekarang, konfig);
   const promo = fasePromo(sekarang, konfig).aktif && h.promo;
-  const dev2 = searchParams.promo && dev ? `&promo=${searchParams.promo}` : "";
-  const ke = (per: Periode) => `/checkout?paket=${key}&periode=${per}${dev2}`;
+  const ke = (per: Periode) => `/checkout?paket=${key}&periode=${per}`;
 
   return (
     <div className="situs">
@@ -59,7 +55,6 @@ export default function Checkout({ searchParams }: { searchParams: { paket?: str
                     {rupiah(h.total)}
                   </span>
                 </div>
-                {promo && <div className="co-baris"><span>Hemat promo</span><span>{persenHemat(key)}%</span></div>}
                 <div className="co-baris co-total">
                   <span>Total</span>
                   <span><b>{rupiah(h.total)}</b>{periode === "tahunan" && <span className="meta"> · setara {singkatRupiah(Math.round(h.total / 12))}/bulan</span>}</span>
@@ -74,11 +69,11 @@ export default function Checkout({ searchParams }: { searchParams: { paket?: str
                 <ol className="co-langkah">
                   <li><div><b>Buat akun dan usaha</b>Sekitar 5 menit: nama usaha, kategori, dan tampilan.</div></li>
                   <li><div><b>Bayar di panel</b>Tagihan dibuat dari menu Langganan di panel kamu.</div></li>
-                  <li><div><b>Bagikan link ke murid</b>Murid daftar, bayar, dan pilih jadwal sendiri.</div></li>
+                  <li><div><b>Bagikan link ke murid</b>Murid daftar, pilih jadwal, dan unggah bukti bayar sendiri.</div></li>
                 </ol>
                 <Link href={`/daftar-usaha?jenis=${p.jenis}&paket=${key}&periode=${periode}&bayar=1`} className="btn co-cta">Lanjut buat akun <Icon name="arrow" className="ic" /></Link>
-                <p className="co-catatan">Total di atas memakai harga yang berlaku sekarang. Tagihan dibuat di panel dan memakai harga yang berlaku saat tagihan itu dibuat. Harga coret adalah harga normal yang berlaku di luar jendela promo.</p>
-                <p className="co-tautan">Belum siap bayar? <Link href={`/daftar-usaha?jenis=${p.jenis}&paket=${key}`}>Coba gratis {TRIAL_HARI} hari dulu</Link></p>
+                <p className="co-catatan">Harga per bulan untuk langganan KelolaKelas. Tagihan dibuat di panel setelah kamu memilih lanjut. Perubahan harga tidak berlaku untuk periode yang sudah kamu bayar.</p>
+                <Link href={`/daftar-usaha?jenis=${p.jenis}&paket=${key}`} className="btn btn-2 co-cta">Coba gratis {TRIAL_HARI} hari dulu</Link>
               </section>
             </div>
           </div>

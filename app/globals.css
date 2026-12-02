@@ -495,10 +495,8 @@ a { color: inherit; text-decoration: none; }
   .h-sorot .h-tag { color: var(--panel-text-2); }
   .h-harga { display: flex; flex-direction: column; gap: 4px; margin: 0; }
   .h-baris-coret { display: flex; align-items: center; gap: 10px; min-height: 24px; }
-  .h-coret { font-size: 15px; color: var(--text-3); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .h-coret { font-size: 13px; color: var(--text-3); text-decoration: line-through; text-decoration-thickness: 1.5px; }
   .h-sorot .h-coret { color: var(--panel-text-2); }
-  .h-hemat { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--tint); color: var(--tint-text); }
-  .h-sorot .h-hemat { background: rgba(255, 255, 255, 0.16); color: #fff; }
   .h-baris-angka { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .h-nilai { display: inline-flex; align-items: flex-start; }
   .h-angka { font-size: 38px; }
@@ -508,6 +506,9 @@ a { color: inherit; text-decoration: none; }
   [data-theme="gelap"] .h-sorot .big .dim { color: var(--accent-text); }
   .h-cta { width: 100%; height: 48px; }
   .h-tanpa { text-align: center; margin-top: -4px; }
+  .h-langsung { text-align: center; font-size: 13px; font-weight: 600; color: var(--accent-text); margin-top: -4px; }
+  .h-sorot .h-langsung { color: #8fdcff; }
+  .h-langsung:hover { text-decoration: underline; }
   .h-list { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
   .h-sorot .h-list { border-top-color: rgba(255, 255, 255, 0.14); }
   .h-sorot .h-list li { color: var(--panel-text-2); }
@@ -525,7 +526,6 @@ a { color: inherit; text-decoration: none; }
   .h-tabel .h-grup th { text-align: left; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); padding-top: 18px; border-top: 0; }
   .h-tabel td { min-width: 120px; }
   .h-tabel td .h-ya { margin: 0 auto; display: block; }
-  .h-segera { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; background: var(--tint); color: var(--tint-text); vertical-align: 1px; }
   .h-catatan { font-size: 13px; color: var(--text-3); margin: 0; }
 }
 
@@ -1486,3 +1486,49 @@ a { color: inherit; text-decoration: none; }
   .auth-lupa-hp, .auth-alt a.auth-lupa-hp { display: none; }
   .auth-lupa-lbl { display: block; position: absolute; top: 0; right: 2px; z-index: 1; }
 }
+
+/* ---- Landing: baris tepercaya, 4 kartu masalah, langkah, popup layar utama ---- */
+.s-landing .s-pill-audiens + .s-judul { margin-top: 16px; }
+@media (min-width: 900px) { .s-3.s-4 { grid-template-columns: repeat(2, 1fr); max-width: 880px; margin-inline: auto; } }
+@media (min-width: 1100px) { .s-3.s-4 { grid-template-columns: repeat(4, 1fr); max-width: none; } }
+.s-langkah { list-style: none; margin: 0; padding: 0; }
+.s-langkah li { position: relative; }
+.s-no-langkah { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; background: var(--accent); color: #fff; }
+.s-cocok .btn { margin-top: 8px; align-self: flex-start; }
+
+.a2hs { position: fixed; z-index: 240; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(3, 6, 16, 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); overscroll-behavior: contain; }
+.a2hs-kartu { outline: none; width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; padding: 22px 20px 18px; border-radius: 20px; background: var(--page); color: var(--text); border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35); animation: a2hs-naik 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; display: flex; flex-direction: column; gap: 8px; position: relative; }
+.a2hs-kartu h2 { margin: 0; padding-right: 32px; font-size: 19px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
+.a2hs-kartu p { margin: 0; font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
+.a2hs-kartu ol { list-style: decimal; margin: 2px 0 2px; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
+.a2hs-kartu ol b { color: var(--text); font-weight: 600; }
+.a2hs-x { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--text-2); font-size: 18px; line-height: 1; cursor: pointer; }
+.a2hs-x:hover { background: var(--tint); }
+.a2hs-aksi { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 10px; }
+.a2hs-aksi .btn { justify-content: center; height: 46px; padding: 0 16px; font-size: 14px; }
+.a2hs-nanti { border: 0; background: none; color: var(--text-3); font: inherit; font-size: 13px; padding: 8px 6px; cursor: pointer; align-self: center; }
+@keyframes a2hs-naik { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .a2hs-kartu { animation: none; } }
+
+/* Sub judul selalu jelas lebih kecil daripada judulnya. */
+.s-landing .s-hero .s-lead, .s-landing .s-akhir-isi .s-lead { font-size: clamp(13.5px, 1.25vw, 15.5px); max-width: 480px; }
+.s-landing .s-kop .s-p { font-size: 14.5px; }
+/* Ikon "Aturan main": ukuran kotak sama, tidak ikut menyusut saat teksnya panjang. */
+.s-jaminan-item .s-ikon { flex: none; }
+/* CTA penutup: semua rata tengah (aturan hero desktop yang rata kiri tidak berlaku di sini). */
+.s-landing .s-akhir-isi .s-judul, .s-landing .s-akhir-isi .s-lead, .s-landing .s-akhir-isi .s-kecil { text-align: center; margin-left: auto; margin-right: auto; }
+.s-landing .s-akhir-isi .s-cta { justify-content: center; }
+.s-landing .s-akhir-isi .s-lead, .s-landing .s-kop-tengah .s-p { text-wrap: balance; }
+.s-h2.s-h2-aturan { font-size: clamp(27px, 4vw, 30px); }
+/* HP: judul dibuat besar. Urutan ukuran: judul utama > judul bagian > sub judul. */
+@media (max-width: 899px) {
+  .situs .s-h2 { font-size: clamp(27px, 8.2vw, 36px); line-height: 1.14; }
+  .situs.s-landing .s-hero .s-judul { font-size: clamp(34px, 10.2vw, 54px); line-height: 1.08; }
+  [data-theme="terang"] .situs .s-h2 { font-size: clamp(22px, 6.4vw, 32px); }
+  [data-theme="terang"] .situs.s-landing .s-hero .s-judul { font-size: clamp(26px, 7vw, 42px); }
+}
+.a2hs-alat { align-self: flex-start; max-width: calc(100% - 36px); padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--tint); color: var(--tint-text); }
+.a2hs-kartu ol b { white-space: normal; }
+.a2hs-kartu ol li { padding-left: 2px; }
+.a2hs-kartu ol li + li { margin-top: 5px; }
+.a2hs-kartu .a2hs-catatan { font-size: 12.5px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); }

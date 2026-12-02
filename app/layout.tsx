@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { SplashAwal } from "@/components/SplashAwal";
 import { BarNavigasi } from "@/components/BarNavigasi";
+import { PopupLayarUtama } from "@/components/PopupLayarUtama";
 
 // Font lokal (variable, subset latin, lisensi OFL dari @fontsource-variable): build tidak lagi mengambil CSS Google Fonts.
 const inter = localFont({ src: "./fonts/inter-latin-wght-normal.woff2", weight: "100 900", display: "swap", variable: "--f-inter" });
@@ -18,6 +19,8 @@ const archivo = localFont({
 export const metadata: Metadata = {
   title: "KelolaKelas",
   description: "Jadwal, kuota, pendaftaran, dan tagihan les dalam satu link.",
+  icons: { apple: "/ikon/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "KelolaKelas", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f1d4d" };
@@ -32,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SplashAwal />
         <BarNavigasi />
         {children}
+        <PopupLayarUtama />
       </body>
     </html>
   );

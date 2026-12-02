@@ -5,27 +5,23 @@ import { FaqAkordeon } from "@/components/situs/FaqAkordeon";
 import { FiturGrid, type Fitur } from "@/components/situs/FiturGrid";
 import { HargaPaket } from "@/components/situs/HargaPaket";
 import { JsonLd } from "@/components/situs/JsonLd";
-import { NotifikasiPembelian } from "@/components/situs/NotifikasiPembelian";
 import { HeroPonsel } from "@/components/situs/HeroPonsel";
 import { PreviewApp } from "@/components/situs/PreviewApp";
-import { PromoChip } from "@/components/situs/PromoChip";
-import { PromoStrip } from "@/components/situs/PromoStrip";
 import { RevealRoot } from "@/components/situs/Reveal";
 import { SitusFooter } from "@/components/situs/SitusFooter";
 import { SitusNav } from "@/components/situs/SitusNav";
-import { ambilKejadianNyata, kejadianContoh, pilihKejadian } from "@/lib/buktiSosial";
-import { TRIAL_HARI } from "@/lib/paketLangganan";
-import { FAQ_LANDING, konfigUntukHalaman } from "@/lib/situs";
-
-// Hitung mundur dan notifikasi bergantung pada waktu sekarang, jadi halaman dirender tiap permintaan.
-export const dynamic = "force-dynamic";
+import { PAKET, PROMO_PELANGGAN, TRIAL_HARI, singkatRupiah } from "@/lib/paketLangganan";
+import { GRACE_HARI, TANGGUH_HARI } from "@/lib/langganan";
+import { FAQ_LANDING } from "@/lib/situs";
 
 export const metadata: Metadata = {
-  title: "KelolaKelas · Jadwal, kuota, dan tagihan les dalam satu link",
-  description: `Aplikasi untuk pelatih dan pengajar les: murid daftar, pilih slot, bayar, dan unggah bukti sendiri lewat satu link. Coba gratis ${TRIAL_HARI} hari tanpa kartu.`,
+  title: "KelolaKelas · Jadwal, bukti bayar, dan sisa sesi les dalam satu link",
+  description: `Aplikasi untuk pelatih dan pengajar les. Murid daftar, pilih slot, dan unggah bukti bayar lewat satu link; kamu tinggal cek dan ACC. Coba gratis ${TRIAL_HARI} hari tanpa kartu.`,
   alternates: { canonical: "/" },
-  openGraph: { title: "KelolaKelas", description: "Jadwal, kuota, pendaftaran, dan tagihan les dalam satu link.", type: "website", locale: "id_ID" },
+  openGraph: { title: "KelolaKelas", description: `Murid daftar dan pilih jadwal sendiri lewat satu link. Coba gratis ${TRIAL_HARI} hari tanpa kartu.`, type: "website", locale: "id_ID" },
 };
+
+const HARGA_MULAI = singkatRupiah(PAKET.guru_mulai.hargaPromo);
 
 const MASALAH = [
   { n: "01", ikon: "cal", judul: "Jadwal berantakan di WhatsApp", isi: "Murid tanya jam kosong lewat chat, kamu cek catatan, lalu balas satu per satu. Jam kosong sebenarnya cuma ada di kepalamu." },
@@ -33,25 +29,57 @@ const MASALAH = [
   { n: "03", ikon: "bill", judul: "Lupa siapa yang sudah bayar", isi: "Bukti transfer tercecer di chat, sisa sesi dihitung manual, dan akhir bulan bingung rekapnya." },
 ];
 
+const LANGKAH = [
+  { n: "1", judul: "Buat akun dan atur usahamu", isi: "Isi nama usaha, jadwal, paket les, dan rekening. Buat akun sekitar 5 menit." },
+  { n: "2", judul: "Bagikan satu link", isi: "Taruh di bio Instagram atau grup WhatsApp. Murid melihat slot kosong dan paketmu." },
+  { n: "3", judul: "Murid daftar, kamu ACC", isi: "Murid mengisi data, transfer ke rekeningmu, lalu mengunggah bukti. Kamu cek, ACC satu klik, dan murid, tagihan, serta slot langsung terbentuk." },
+];
+
+const PERSONA = [
+  {
+    judul: "Kamu mengajar sendiri", jenis: "guru_les", tombol: "Coba gratis sebagai Guru Les",
+    butir: [
+      "Murid melihat jam kosong dan mendaftar sendiri, kamu tidak lagi jadi pusat tanya jawab jadwal.",
+      "Bukti bayar masuk ke satu daftar, bukan tercecer di chat.",
+      "Sisa sesi dihitung dari absensi, jadi tidak perlu hitung ulang di buku.",
+      "Murid cek sisa sesi dan mengajukan izin dari link pribadinya.",
+      "Pengingat perpanjangan lewat email, plus tombol WhatsApp yang siap kamu kirim.",
+    ],
+  },
+  {
+    judul: "Kamu punya pelatih lain", jenis: "agensi", tombol: "Coba gratis sebagai Agensi",
+    butir: [
+      "Tiap pelatih punya halaman jadwalnya sendiri.",
+      "Pelatih berhalangan? Ganti pelatih dan tukar jadwal lewat pengajuan; kamu setujui atau tolak, murid dan pelatih mendapat kabar.",
+      "Slot penuh tidak bisa dipilih dan jam pelatih yang bentrok ditolak sistem.",
+      "Gaji atau bagi hasil dihitung dari pembayaran murid yang sudah lunas. Transfer gajinya tetap kamu lakukan sendiri.",
+      "Rekap per pelatih dan ekspor CSV.",
+    ],
+  },
+];
+
 const BANDING = [
   { k: "Cari jam kosong", lama: "Balas chat satu per satu, cek catatan", baru: "Murid lihat slot kosong sendiri di satu link" },
   { k: "Pembayaran", lama: "Bukti transfer tercecer di chat", baru: "Murid unggah bukti, masuk ke daftar ACC" },
-  { k: "Sisa sesi dan rekap", lama: "Dicatat di buku dan dijumlahkan sendiri", baru: "Sisa sesi dipotong otomatis, rekap siap dilihat" },
+  { k: "Sisa sesi", lama: "Dicatat di buku dan dijumlahkan sendiri", baru: "Sisa sesi dihitung sistem dari absensi" },
+  { k: "Menagih perpanjangan", lama: "Ingat sendiri, kirim chat satu per satu", baru: "Pengingat email ke murid yang punya email, plus tombol WhatsApp siap kirim" },
+  { k: "Rekap pemasukan", lama: "Dijumlah manual di akhir bulan", baru: "Rekap terisi dari tagihan yang sudah lunas" },
 ];
 
 const FITUR: Fitur[] = [
-  { ikon: "link", judul: "Halaman usaha dan link pendaftaran", isi: "Satu link berisi pelatih, paket, harga, aturan sesi, dan slot kosong. Bagikan ke grup atau bio." },
-  { ikon: "cal", judul: "Slot dan kuota otomatis", isi: "Sisa tempat dihitung dari kuota, jadi status Tersedia, Sisa, dan Penuh selalu benar." },
-  { ikon: "inbox", judul: "Pendaftaran, bukti bayar, dan ACC", isi: "Murid daftar, bayar ke rekeningmu, dan unggah bukti. Kamu cek dan ACC dari satu daftar." },
-  { ikon: "users", judul: "Murid dan portal pribadi", isi: "Setiap murid mendapat link pribadi untuk melihat sisa sesi, jadwal, dan pemberitahuan, tanpa akun." },
-  { ikon: "check", judul: "Absensi dan sesi pengganti", isi: "Hadir, izin, alpa dengan satu ketukan. Izin bisa diganti jadwal pengganti sesuai aturan yang kamu atur." },
-  { ikon: "bill", judul: "Tagihan dan rekap pemasukan", isi: "Tagihan per murid, rekap per bulan, paket, dan pengajar, siap diekspor ke CSV." },
-  { ikon: "tag", judul: "Paket dan promo", isi: "Atur paket (jumlah sesi, masa berlaku, harga), kode promo, dan referral." },
-  { ikon: "coach", judul: "Banyak pelatih dan bagi hasil", isi: "Undang pelatih, tiap pelatih punya halaman jadwalnya sendiri, gaji dihitung dari pembayaran murid.", tim: true },
-  { ikon: "arrow", judul: "Ganti pelatih dan tukar jadwal", isi: "Pelatih mengajukan, kamu setujui atau tolak, dan pemberitahuan terkirim ke yang terkait.", tim: true },
-  { ikon: "bell", judul: "Pemberitahuan ke murid", isi: "Kirim kabar ke semua murid atau hanya satu sesi, tampil di portal murid." },
+  { ikon: "link", judul: "Halaman usaha dan link pendaftaran", isi: "Satu link berisi pelatih, paket, aturan sesi, dan slot kosong. Bagikan ke grup atau bio." },
+  { ikon: "cal", judul: "Slot dan kuota yang dihitung sistem", isi: "Status Tersedia, Sisa, dan Penuh dihitung dari kuota. Slot penuh tidak bisa dipilih murid." },
+  { ikon: "inbox", judul: "Pendaftaran, bukti bayar, dan ACC", isi: "Murid daftar, transfer ke rekeningmu, dan unggah bukti. Kamu cek dan ACC dari satu daftar." },
+  { ikon: "users", judul: "Link pribadi untuk murid", isi: "Tiap murid punya link sendiri untuk melihat sisa sesi, jadwal, tagihan, dan mengajukan izin, tanpa akun." },
+  { ikon: "check", judul: "Absensi dan sesi pengganti", isi: "Hadir, izin, alpa dengan satu ketukan. Sesi pengganti mengikuti aturan yang kamu atur." },
+  { ikon: "bill", judul: "Tagihan dan pengingat", isi: "Tandai lunas, terima atau tolak bukti, kirim pengingat lewat email atau tombol WhatsApp." },
+  { ikon: "chart", judul: "Rekap pemasukan", isi: "Pemasukan per bulan, paket, dan pengajar terisi dari tagihan lunas. Bisa diekspor ke CSV." },
+  { ikon: "tag", judul: "Paket, promo, dan referral", isi: "Atur paket les (jumlah sesi, masa berlaku, harga). Kode promo dan referral tersedia mulai paket Tumbuh.", label: "Mulai paket Tumbuh" },
+  { ikon: "bell", judul: "Pemberitahuan ke murid", isi: "Kirim kabar ke semua murid atau satu sesi, tampil di link pribadi murid.", label: "Mulai paket Tumbuh" },
+  { ikon: "coach", judul: "Banyak pelatih dan bagi hasil", isi: "Undang pelatih; tiap pelatih punya halaman jadwal. Gaji dihitung dari pembayaran lunas (transfer gaji tetap kamu lakukan sendiri).", tim: true },
+  { ikon: "arrow", judul: "Ganti pelatih dan tukar jadwal", isi: "Pelatih mengajukan, kamu setujui atau tolak, murid dan pelatih mendapat kabar.", tim: true },
+  { ikon: "doc", judul: "Ekspor data kapan saja", isi: "Data murid dan tagihan milikmu bisa diekspor ke CSV." },
   { ikon: "chart", judul: "Ringkasan Pagi", isi: "Setiap pagi: berapa sesi, murid, bukti bayar yang perlu dicek, dan kelas yang hampir penuh." },
-  { ikon: "doc", judul: "Ekspor data kapan saja", isi: "Data murid dan tagihan milikmu bisa diekspor ke CSV, tidak mengunci." },
 ];
 
 const COCOK = [
@@ -65,20 +93,19 @@ const BUKAN = [
   "Usahamu memakai sistem membership bulanan tanpa kuota sesi",
   "Kamu butuh kasir toko atau stok barang",
   "Kamu mencari aplikasi yang menahan dan menyalurkan uang les (uang murid langsung ke rekeningmu)",
+  "Kamu butuh murid membayar otomatis lewat aplikasi (saat ini murid transfer ke rekeningmu dan mengunggah bukti)",
 ];
 
 const JAMINAN = [
   { ikon: "doc", judul: "Data tetap milikmu", isi: "Ekspor data murid dan tagihan ke CSV kapan saja. Tidak ada penguncian." },
   { ikon: "bill", judul: "Uang les tidak kami tahan", isi: "Murid transfer langsung ke rekeningmu. KelolaKelas hanya mencatat dan memeriksa bukti." },
-  { ikon: "bell", judul: "Berhenti tanpa mendadak", isi: "Kalau langganan berakhir ada masa tenggang 7 hari, lalu 30 hari hanya lihat dan ekspor." },
-  { ikon: "users", judul: "Data anak dijaga", isi: "Data murid dibatasi seperlunya. Detailnya ada di Kebijakan Privasi." },
+  { ikon: "bell", judul: "Berhenti tanpa mendadak", isi: `Kalau langgananmu berakhir ada masa tenggang ${GRACE_HARI} hari, lalu ${TANGGUH_HARI} hari hanya lihat dan ekspor. Masa coba yang habis tanpa langganan langsung ditutup.` },
+  { ikon: "users", judul: "Data murid dibatasi seperlunya", isi: "Kami hanya menyimpan yang dibutuhkan untuk menjalankan les. Link pribadi murid berupa kode acak dan bukti bayar disimpan privat. Detail di Kebijakan Privasi." },
 ];
 
-export default function Landing({ searchParams }: { searchParams: { promo?: string } }) {
-  const dev = process.env.NODE_ENV !== "production";
+export default function Landing() {
   const awalMs = Date.now();
-  const konfig = konfigUntukHalaman(searchParams.promo, awalMs, dev);
-  const sosial = pilihKejadian(ambilKejadianNyata(), kejadianContoh(awalMs), dev, awalMs);
+  const ctaUji = `Coba gratis ${TRIAL_HARI} hari`;
 
   return (
     <div className="situs s-landing">
@@ -86,23 +113,24 @@ export default function Landing({ searchParams }: { searchParams: { promo?: stri
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ_LANDING.map((x) => ({ "@type": "Question", name: x.t, acceptedAnswer: { "@type": "Answer", text: x.j } })) }} />
       <RevealRoot />
       <div className="s-progres" aria-hidden="true" />
-      <SitusNav landing promo={<PromoChip konfig={konfig} awalMs={awalMs} />} />
+      <SitusNav landing />
 
       <main>
         <section className="s-hero" aria-labelledby="judul-utama">
           <div className="s-hero-bg" aria-hidden="true"><i className="s-orb s-orb-1" /><i className="s-orb s-orb-2" /><i className="s-garis-bg" /></div>
           <div className="s-wrap s-hero-grid">
             <div className="s-hero-teks">
+              <span className="pill s-pop s-pill-audiens" style={{ animationDelay: "0.04s" }}><span className="dot" />Untuk pelatih dan guru les</span>
               <h1 id="judul-utama" className="s-judul">
-                <span className="s-baris" style={{ animationDelay: "0.12s" }}>Murid daftar, bayar, dan pilih jadwal sendiri.</span>
-                <span className="s-baris redup" style={{ animationDelay: "0.26s" }}>Kamu tinggal ACC.</span>
+                <span className="s-baris" style={{ animationDelay: "0.12s" }}>Berhenti balas chat</span>
+                <span className="s-baris redup" style={{ animationDelay: "0.26s" }}>&ldquo;jam kosongnya kapan, Kak?&rdquo;</span>
               </h1>
               <p className="s-lead s-pop" style={{ animationDelay: "0.42s" }}>
-                KelolaKelas merapikan jadwal, kuota, bukti bayar, dan absensi les kamu dalam satu link, jadi kamu bisa fokus mengajar, bukan membalas chat.
+                KelolaKelas bantu pelatih dan guru les mengurus jadwal dan pendaftaran lewat satu link. Murid lihat slot kosong, daftar, dan unggah bukti bayar sendiri, kamu tinggal cek dan ACC.
               </p>
               <div className="s-cta s-pop" style={{ animationDelay: "0.6s" }}>
-                <Link href="/daftar-usaha" className="btn s-kilau">Coba gratis {TRIAL_HARI} hari <Icon name="arrow" className="ic" /></Link>
-                <a href="#harga" className="btn btn-2">Lihat paket dan harga</a>
+                <Link href="/daftar-usaha" className="btn s-kilau">{ctaUji} <Icon name="arrow" className="ic" /></Link>
+                <a href="#preview" className="btn btn-2">Lihat tampilan aplikasi</a>
               </div>
             </div>
             <HeroPonsel />
@@ -133,12 +161,55 @@ export default function Landing({ searchParams }: { searchParams: { promo?: stri
 
         <div className="s-pembatas" />
 
+        <section className="s-bagian" aria-labelledby="cara">
+          <div className="s-wrap">
+            <div className="s-kop s-kop-tengah" data-reveal>
+              <span className="pill"><span className="dot" />Cara kerjanya</span>
+              <h2 id="cara" className="s-h2">Tiga langkah, <span className="s-aksen">tanpa install</span></h2>
+              <p className="s-p">Dari buat akun sampai murid pertama mendaftar.</p>
+            </div>
+            <ol className="s-3 s-langkah">
+              {LANGKAH.map((l, i) => (
+                <li key={l.n} className="surface s-kartu s-hover" data-reveal data-delay={i + 1}>
+                  <span className="s-no-langkah" aria-hidden="true">{l.n}</span>
+                  <h3>{l.judul}</h3>
+                  <p>{l.isi}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="s-p s-tengah" data-reveal>Sesudah itu, sisa sesi dihitung dari absensi, jadi tidak perlu dihitung ulang.</p>
+            <div className="s-tengah" data-reveal><Link href="/daftar-usaha" className="btn">{ctaUji}</Link></div>
+          </div>
+        </section>
+
+        <div className="s-pembatas" />
+
+        <section className="s-bagian" aria-labelledby="persona">
+          <div className="s-wrap">
+            <div className="s-kop s-kop-tengah" data-reveal>
+              <span className="pill"><span className="dot" />Untuk siapa manfaatnya</span>
+              <h2 id="persona" className="s-h2">Satu aplikasi,<br /><span className="s-aksen">dua cara pemakainya</span></h2>
+            </div>
+            <div className="s-3 s-2">
+              {PERSONA.map((x, i) => (
+                <article key={x.jenis} className="surface s-kartu s-cocok" data-reveal data-delay={i}>
+                  <h3>{x.judul}</h3>
+                  <ul>{x.butir.map((c) => <li key={c}><Icon name="check" className="ic h-ya" /><span>{c}</span></li>)}</ul>
+                  <Link href={`/daftar-usaha?jenis=${x.jenis}`} className="btn btn-2">{x.tombol}</Link>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <div className="s-pembatas" />
+
         <section className="s-bagian" aria-labelledby="jujur">
           <div className="s-wrap">
             <div className="s-kop s-kop-tengah" data-reveal>
               <span className="pill"><span className="dot" />Jujur dulu</span>
               <h2 id="jujur" className="s-h2">KelolaKelas vs<br /><span className="s-aksen">WhatsApp dan Buku Catatan</span></h2>
-              <p className="s-p">WhatsApp dan buku itu gratis dan fleksibel. Tapi ada harga yang dibayar dengan waktu dan ketelitian. Bandingkan sendiri.</p>
+              <p className="s-p">WhatsApp dan buku itu gratis dan fleksibel. Bedanya ada di waktu dan ketelitian yang kamu keluarkan. Bandingkan sendiri.</p>
             </div>
             <div className="s-banding">
               {BANDING.map((b, i) => (
@@ -152,21 +223,8 @@ export default function Landing({ searchParams }: { searchParams: { promo?: stri
               ))}
             </div>
             <p className="s-p s-tengah" style={{ fontSize: 13.5, color: "var(--text-3)", maxWidth: 620 }} data-reveal>
-              KelolaKelas tidak menahan uang les kamu dan tidak menjamin muridmu bertambah. Pengingat WA otomatis masih dalam pengerjaan; sekarang tersedia tombol kirim WA manual.
+              KelolaKelas tidak menahan uang les kamu dan tidak menjanjikan muridmu bertambah. Pengingat tagihan dikirim lewat email, dan tombol kirim WhatsApp menyiapkan pesannya, kamu tinggal tekan kirim.
             </p>
-          </div>
-        </section>
-
-        <div className="s-pembatas" />
-
-        <section className="s-bagian" aria-labelledby="solusi">
-          <div className="s-wrap">
-            <div className="s-kop s-kop-tengah" data-reveal>
-              <span className="pill"><span className="dot" />Solusi lengkap</span>
-              <h2 id="solusi" className="s-h2">Semua yang Dibutuhkan Pelatih<br /><span className="s-aksen">dalam Satu Aplikasi</span></h2>
-              <p className="s-p">Dari murid pertama sampai rekap akhir bulan. Fitur bertanda Agensi untuk pemilik yang punya pelatih lain.</p>
-            </div>
-            <FiturGrid daftar={FITUR} />
           </div>
         </section>
 
@@ -180,6 +238,20 @@ export default function Landing({ searchParams }: { searchParams: { promo?: stri
               <p className="s-p">Ini tampilan asli panel owner. Pilih tab di atas ponsel, lalu klik, geser, dan ubah apa saja. Datanya contoh, tidak tersimpan.</p>
             </div>
             <PreviewApp />
+            <div className="s-tengah" data-reveal><Link href="/daftar-usaha" className="btn">{ctaUji}</Link></div>
+          </div>
+        </section>
+
+        <div className="s-pembatas" />
+
+        <section className="s-bagian" aria-labelledby="solusi">
+          <div className="s-wrap">
+            <div className="s-kop s-kop-tengah" data-reveal>
+              <span className="pill"><span className="dot" />Isi aplikasinya</span>
+              <h2 id="solusi" className="s-h2">Yang kamu dapat<br /><span className="s-aksen">setelah daftar</span></h2>
+              <p className="s-p">Dari murid pertama sampai rekap akhir bulan. Fitur bertanda Agensi untuk pemilik yang punya pelatih lain. Beberapa fitur tersedia mulai paket Tumbuh; lihat bagian Harga.</p>
+            </div>
+            <FiturGrid daftar={FITUR} />
           </div>
         </section>
 
@@ -188,13 +260,26 @@ export default function Landing({ searchParams }: { searchParams: { promo?: stri
         <section id="harga" className="s-bagian" aria-labelledby="paket">
           <div className="s-wrap">
             <div className="s-kop s-kop-tengah" data-reveal>
-              <span className="pill"><span className="dot" />Pilih paket</span>
-              <h2 id="paket" className="s-h2">Mulai Murah,<br /><span className="s-aksen">Naik Saat Muridmu Bertambah</span></h2>
-              <p className="s-p">Dua jenis pengguna, masing-masing tiga paket. Coba gratis {TRIAL_HARI} hari tanpa kartu.</p>
+              <span className="pill"><span className="dot" />Harga</span>
+              <h2 id="paket" className="s-h2">Mulai dari {HARGA_MULAI} <span style={{ whiteSpace: "nowrap" }}>per bulan.</span><br /><span className="s-aksen">Naik paket saat muridmu bertambah.</span></h2>
+              <p className="s-p">Dua jenis pengguna, masing-masing tiga paket. Coba gratis {TRIAL_HARI} hari tanpa kartu, pilih paket setelah kamu yakin.</p>
             </div>
-            <div className="s-promo-bungkus" data-reveal><PromoStrip konfig={konfig} awalMs={awalMs} /></div>
-            <HargaPaket konfig={konfig} awalMs={awalMs} tanpaBanding />
+            <HargaPaket konfig={PROMO_PELANGGAN} awalMs={awalMs} tanpaBanding />
+            <p className="h-catatan s-tengah">Harga per bulan untuk langganan KelolaKelas. Murid membayar les langsung ke rekeningmu, tidak lewat KelolaKelas. Perubahan harga tidak berlaku untuk periode yang sudah kamu bayar.</p>
             <div className="s-tengah"><Link href="/harga" className="link">Bandingkan semua fitur di halaman Harga <Icon name="arrow" className="ic" /></Link></div>
+          </div>
+        </section>
+
+        <section className="s-bagian" aria-labelledby="aman" style={{ paddingTop: 0 }}>
+          <div className="s-wrap">
+            <div className="surface s-jaminan" data-reveal>
+              <div className="s-kop"><h2 id="aman" className="s-h2 s-h2-aturan">Aturan main <span className="s-aksen">yang jelas</span></h2><p className="s-p">Beberapa hal yang kami pegang sejak awal.</p></div>
+              <div className="s-jaminan-grid">
+                {JAMINAN.map((j) => (
+                  <div key={j.judul} className="s-jaminan-item"><span className="s-ikon"><Icon name={j.ikon} /></span><div><b>{j.judul}</b><p>{j.isi}</p></div></div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -204,7 +289,7 @@ export default function Landing({ searchParams }: { searchParams: { promo?: stri
           <div className="s-wrap">
             <div className="s-kop s-kop-tengah" data-reveal>
               <span className="pill"><span className="dot" />Untuk siapa?</span>
-              <h2 id="untuk" className="s-h2">KelolaKelas Cocok<br /><span className="s-aksen">untuk Kamu?</span></h2>
+              <h2 id="untuk" className="s-h2">Apakah KelolaKelas cocok<br /><span className="s-aksen">untuk usahamu?</span></h2>
             </div>
             <div className="s-3 s-2">
               <article className="surface s-kartu s-cocok" data-reveal>
@@ -225,22 +310,9 @@ export default function Landing({ searchParams }: { searchParams: { promo?: stri
           <div className="s-wrap">
             <div className="s-kop s-kop-tengah" data-reveal>
               <span className="pill"><span className="dot" />FAQ</span>
-              <h2 id="faq" className="s-h2">Pertanyaan<br /><span className="s-aksen">yang Sering Ditanya</span></h2>
+              <h2 id="faq" className="s-h2">Pertanyaan<br /><span className="s-aksen">yang sering ditanya</span></h2>
             </div>
             <FaqAkordeon daftar={FAQ_LANDING} />
-          </div>
-        </section>
-
-        <section className="s-bagian" aria-labelledby="aman" style={{ paddingTop: 0 }}>
-          <div className="s-wrap">
-            <div className="surface s-jaminan" data-reveal>
-              <div className="s-kop"><h2 id="aman" className="s-h2" style={{ fontSize: "clamp(22px, 4vw, 30px)" }}>Aturan main yang jelas</h2><p className="s-p">Beberapa hal yang kami pegang sejak awal.</p></div>
-              <div className="s-jaminan-grid">
-                {JAMINAN.map((j) => (
-                  <div key={j.judul} className="s-jaminan-item"><span className="s-ikon"><Icon name={j.ikon} /></span><div><b>{j.judul}</b><p>{j.isi}</p></div></div>
-                ))}
-              </div>
-            </div>
           </div>
         </section>
 
@@ -248,20 +320,19 @@ export default function Landing({ searchParams }: { searchParams: { promo?: stri
           <div className="s-hero-bg" aria-hidden="true"><i className="s-orb s-orb-1" /></div>
           <div className="s-wrap s-akhir-isi">
             <span className="pill" data-reveal><span className="dot" />Mulai hari ini</span>
-            <h2 id="mulai" className="s-judul s-tengah" style={{ fontSize: "clamp(28px, 6.4vw, 54px)" }} data-reveal>
+            <h2 id="mulai" className="s-judul s-tengah" style={{ fontSize: "clamp(30px, 8.4vw, 54px)" }} data-reveal>
               <span className="s-baris-diam">Berhenti catat manual.</span>
               <span className="s-baris-diam redup">Mulai dari satu link.</span>
             </h2>
-            <p className="s-lead s-tengah" data-reveal data-delay="1">Daftar, isi jadwal dari template, bagikan link ke murid. Gratis {TRIAL_HARI} hari.</p>
+            <p className="s-lead s-tengah" data-reveal data-delay="1">Daftar, isi jadwal dan paketmu, lalu bagikan link ke murid. Gratis {TRIAL_HARI} hari.</p>
             <div className="s-cta s-tengah" data-reveal data-delay="2">
-              <Link href="/daftar-usaha" className="btn s-kilau">Coba gratis {TRIAL_HARI} hari <Icon name="arrow" className="ic" /></Link>
+              <Link href="/daftar-usaha" className="btn s-kilau">{ctaUji} <Icon name="arrow" className="ic" /></Link>
             </div>
             <p className="s-kecil s-tengah" data-reveal data-delay="3">Tanpa kartu kredit · Murid tanpa akun · Data bisa diekspor kapan saja</p>
           </div>
         </section>
       </main>
       <SitusFooter />
-      <NotifikasiPembelian daftar={sosial.daftar} contoh={sosial.contoh} />
     </div>
   );
 }

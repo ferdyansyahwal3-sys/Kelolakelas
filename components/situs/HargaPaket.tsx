@@ -3,8 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { pecahRupiah } from "@/lib/format";
-import { BANDING, JENIS, PAKET, fasePromo, hargaPeriode, persenHemat, rupiah, singkatRupiah, type Jenis, type KonfigPromo, type PlanKey, type Sel as NilaiSel } from "@/lib/paketLangganan";
-import { useWaktu } from "./useWaktu";
+import { BANDING, JENIS, PAKET, TRIAL_HARI, fasePromo, hargaPeriode, rupiah, singkatRupiah, type Jenis, type KonfigPromo, type PlanKey, type Sel as NilaiSel } from "@/lib/paketLangganan";
 
 type Periode = "bulanan" | "tahunan";
 
@@ -19,10 +18,11 @@ function Nilai({ v }: { v: NilaiSel }) {
   return <>{v}</>;
 }
 
-export function HargaPaket({ konfig, awalMs, jenisAwal = "guru_les", tanpaBanding = false, hrefCta, labelCta = "Lanjut ke checkout", kunciJenis = false, tandai }: { konfig: KonfigPromo | null; awalMs: number; jenisAwal?: Jenis; tanpaBanding?: boolean; /** Pola alamat tombol, mis. "/app/langganan/checkout?paket={paket}&periode={periode}". Kosong = checkout publik. */ hrefCta?: string; labelCta?: string; /** Sembunyikan pilihan jenis (di dalam panel, jenis usaha sudah tertentu). */ kunciJenis?: boolean; /** Paket yang sedang/terakhir dipakai, diberi penanda. */ tandai?: PlanKey }) {
+export function HargaPaket({ konfig, awalMs, jenisAwal = "guru_les", tanpaBanding = false, hrefCta, labelCta = `Coba gratis ${TRIAL_HARI} hari`, kunciJenis = false, tandai }: { konfig: KonfigPromo | null; awalMs: number; jenisAwal?: Jenis; tanpaBanding?: boolean; /** Pola alamat tombol, mis. "/app/langganan/checkout?paket={paket}&periode={periode}". Kosong = pendaftaran uji coba gratis (publik), plus tautan kecil "Langsung berlangganan" ke checkout. */ hrefCta?: string; labelCta?: string; /** Sembunyikan pilihan jenis (di dalam panel, jenis usaha sudah tertentu). */ kunciJenis?: boolean; /** Paket yang sedang/terakhir dipakai, diberi penanda. */ tandai?: PlanKey }) {
   const [jenis, setJenis] = useState<Jenis>(jenisAwal);
   const [periode, setPeriode] = useState<Periode>("bulanan");
-  const now = useWaktu(awalMs);
+  // Harga publik tetap (tidak ada jendela waktu), jadi waktu hitung cukup satu nilai dari server.
+  const now = awalMs;
   const promo = fasePromo(now, konfig).aktif;
   const paket = JENIS[jenis].paket;
 
@@ -50,22 +50,22 @@ export function HargaPaket({ konfig, awalMs, jenisAwal = "guru_les", tanpaBandin
           const satuan = periode === "bulanan" ? "/bulan" : "/tahun";
           return (
             <article key={key} className={`h-kartu ${p.sorot ? "panel h-sorot" : "surface"}`} aria-labelledby={`h-${key}`}>
-              {tandai === key ? <span className="h-badge">Paketmu sebelumnya</span> : p.sorot && <span className="h-badge">Paling dipilih</span>}
+              {tandai === key ? <span className="h-badge">Paketmu sebelumnya</span> : p.sorot && p.badge && <span className="h-badge">{p.badge}</span>}
               <h3 id={`h-${key}`} className="h-nama">{p.nama}</h3>
               <p className="h-tag">{p.tagline}</p>
               <div className="h-harga">
                 {promo && h.promo && (
                   <div className="h-baris-coret">
-                    <s className="h-coret" aria-label={`Harga normal ${rupiah(h.normalTotal)}`}>{rupiah(h.normalTotal)}</s>
-                    <span className="h-hemat">Hemat {persenHemat(key)}%</span>
+                    <s className="h-coret">{rupiah(h.normalTotal)}</s>
                   </div>
                 )}
                 <div className="h-baris-angka"><Angka n={h.total} /><span className="meta">{satuan}</span></div>
                 <span className="meta h-ket">
-                  {periode === "tahunan" ? `Setara ${singkatRupiah(Math.round(h.total / 12))}/bulan · bayar 10 bulan untuk 12` : promo && h.promo ? "Harga promo peluncuran" : "Harga normal"}
+                  {periode === "tahunan" ? `Setara ${singkatRupiah(Math.round(h.total / 12))}/bulan · bayar 10 bulan untuk 12` : "per bulan, ditagih bulanan"}
                 </span>
               </div>
-              <Link href={hrefCta ? hrefCta.replace("{paket}", key).replace("{periode}", periode) : `/checkout?paket=${key}&periode=${periode}`} className={`btn ${p.sorot ? "" : "btn-2"} h-cta`}>{labelCta}</Link>
+              <Link href={hrefCta ? hrefCta.replace("{paket}", key).replace("{periode}", periode) : `/daftar-usaha?jenis=${jenis}&paket=${key}`} className={`btn ${p.sorot ? "" : "btn-2"} h-cta`}>{labelCta}</Link>
+              {!hrefCta && <Link href={`/checkout?paket=${key}&periode=${periode}`} className="h-langsung">Langsung berlangganan</Link>}
               <ul className="h-list">
                 {p.sorotan.map((s) => (
                   <li key={s}><Icon name="check" className="ic h-ya" /><span>{s}</span></li>
@@ -88,7 +88,7 @@ export function HargaPaket({ konfig, awalMs, jenisAwal = "guru_les", tanpaBandin
                 <tr className="h-grup"><th scope="rowgroup" colSpan={4}>{g.judul}</th></tr>
                 {g.baris.map((b) => (
                   <tr key={b.label}>
-                    <th scope="row">{b.label}{b.segera && <span className="h-segera">segera hadir</span>}</th>
+                    <th scope="row">{b.label}</th>
                     {b.nilai.map((v, i) => <td key={i}><Nilai v={v} /></td>)}
                   </tr>
                 ))}

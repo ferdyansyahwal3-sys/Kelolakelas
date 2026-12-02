@@ -1,12 +1,12 @@
 "use client";
 import { LogoK } from "@/components/LogoK";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Icon } from "@/components/Icon";
 
 /** Nav situs. Di Landing tautan bagian memakai anchor (#), di halaman lain kembali ke Landing. */
-export function SitusNav({ aktif, promo, landing = false }: { aktif?: "harga"; promo?: ReactNode; landing?: boolean }) {
+export function SitusNav({ aktif, landing = false }: { aktif?: "harga"; landing?: boolean }) {
   const [buka, setBuka] = useState(false);
   const p = landing ? "" : "/";
   const link = [
@@ -33,7 +33,6 @@ export function SitusNav({ aktif, promo, landing = false }: { aktif?: "harga"; p
           {link.map((l) => <Link key={l.id} href={l.href} aria-current={aktif === "harga" && l.id === "harga" ? "page" : undefined}>{l.label}</Link>)}
         </nav>
         <div className="s-nav-aksi">
-          {promo}
           <ThemeToggle />
           <Link href="/masuk" className="s-nav-masuk">Masuk</Link>
           <Link href="/daftar-usaha" className="btn btn-sm s-nav-cta">Coba gratis</Link>

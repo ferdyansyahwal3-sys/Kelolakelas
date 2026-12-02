@@ -1,11 +1,12 @@
 import { GRACE_HARI, TANGGUH_HARI } from "./langganan";
 import { JENIS, PAKET, TRIAL_HARI as TRIAL, rupiah } from "./paketLangganan";
+import { EMAIL_KONTAK } from "./situs";
 
 export interface BagianHukum { id: string; judul: string; isi: string[]; butir?: string[] }
 export interface DokumenHukum { judul: string; ringkas: string; diperbarui: string; bagian: BagianHukum[] }
 
 /** Tanggal naskah ini ditulis. Ganti saat isi diubah atau setelah ditinjau ahli hukum. */
-export const NASKAH_DIPERBARUI = "2026-11-23";
+export const NASKAH_DIPERBARUI = "2026-11-28";
 export const TRIAL_HARI = TRIAL;
 const rp = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
 
@@ -34,7 +35,7 @@ export const privasi: DokumenHukum = {
       id: "data", judul: "Data yang kami simpan",
       isi: ["Data yang masuk ke KelolaKelas hanya yang dibutuhkan untuk menjalankan les:"],
       butir: [
-        "Murid dan orang tua/wali: nama, usia atau kategori (anak/dewasa), nomor WhatsApp, nama orang tua/wali untuk murid anak.",
+        "Murid dan orang tua/wali: nama, usia atau kategori (anak/dewasa), nomor WhatsApp, email (opsional, dipakai untuk pengingat tagihan), nama orang tua/wali untuk murid anak.",
         "Pendaftaran dan sesi: slot yang dipilih, paket, kehadiran (hadir, izin, alpa), catatan perkembangan dari pelatih.",
         "Pembayaran: nominal, status, dan bukti bayar yang diunggah (foto atau PDF). Nomor kartu tidak pernah kami simpan.",
         "Pemilik usaha dan pelatih: nama, email, nama usaha, serta pengaturan usaha.",
@@ -102,7 +103,7 @@ export const privasi: DokumenHukum = {
     {
       id: "kontak", judul: "Menghubungi kami",
       isi: [
-        "Untuk pertanyaan, koreksi, atau permintaan penghapusan data, hubungi pemilik usaha tempat kamu atau anakmu les. Untuk hal yang menjadi tanggung jawab KelolaKelas, hubungi kami di [alamat email kontak, diisi sebelum rilis publik].",
+        `Untuk pertanyaan, koreksi, atau permintaan penghapusan data, hubungi pemilik usaha tempat kamu atau anakmu les. Untuk hal yang menjadi tanggung jawab KelolaKelas, hubungi kami di ${EMAIL_KONTAK}.`,
         "Kebijakan ini bisa berubah. Perubahan penting diumumkan di halaman ini dan lewat email untuk pemilik usaha.",
       ],
     },
@@ -139,8 +140,8 @@ export const syarat: DokumenHukum = {
       id: "trial", judul: "Masa coba dan paket",
       isi: [`Setiap usaha baru mendapat masa coba gratis ${TRIAL_HARI} hari tanpa kartu. Setelah itu kamu bisa memilih paket berbayar:`],
       butir: [
-        `Guru Les (kamu mengajar sendiri, 1 pengajar): ${JENIS.guru_les.paket.map((k) => `${PAKET[k].nama} ${rupiah(PAKET[k].hargaNormal)}`).join(", ")} per bulan.`,
-        `Agensi/Club (banyak pelatih): ${JENIS.agensi.paket.map((k) => `${PAKET[k].nama} ${rupiah(PAKET[k].hargaNormal)}`).join(", ")} per bulan.`,
+        `Guru Les (kamu mengajar sendiri, 1 pengajar): ${JENIS.guru_les.paket.map((k) => `${PAKET[k].nama} ${rupiah(PAKET[k].hargaPromo)}`).join(", ")} per bulan.`,
+        `Agensi/Club (banyak pelatih): ${JENIS.agensi.paket.map((k) => `${PAKET[k].nama} ${rupiah(PAKET[k].hargaPromo)}`).join(", ")} per bulan.`,
         "Harga di atas adalah harga normal. Pada jendela waktu promo yang tertera di halaman Harga, harga promo berlaku untuk semua orang; di luar jendela itu berlaku harga normal. Batas murid, pelatih, dan fitur tiap paket tercantum di halaman Harga.",
         "Paket tahunan: bayar 10 bulan untuk 12 bulan.",
         "Harga dan isi paket bisa berubah. Perubahan tidak berlaku untuk periode yang sudah dibayar.",
@@ -198,7 +199,7 @@ export const syarat: DokumenHukum = {
     },
     {
       id: "kontak", judul: "Kontak",
-      isi: ["Pertanyaan soal syarat ini bisa dikirim ke [alamat email kontak, diisi sebelum rilis publik]."],
+      isi: [`Pertanyaan soal syarat ini bisa dikirim ke ${EMAIL_KONTAK}.`],
     },
   ],
 };
