@@ -6,7 +6,7 @@ export interface BagianHukum { id: string; judul: string; isi: string[]; butir?:
 export interface DokumenHukum { judul: string; ringkas: string; diperbarui: string; bagian: BagianHukum[] }
 
 /** Tanggal naskah ini ditulis. Ganti saat isi diubah atau setelah ditinjau ahli hukum. */
-export const NASKAH_DIPERBARUI = "2026-11-28";
+export const NASKAH_DIPERBARUI = "2026-12-03";
 export const TRIAL_HARI = TRIAL;
 const rp = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
 
@@ -38,7 +38,8 @@ export const privasi: DokumenHukum = {
         "Murid dan orang tua/wali: nama, usia atau kategori (anak/dewasa), nomor WhatsApp, email (opsional, dipakai untuk pengingat tagihan), nama orang tua/wali untuk murid anak.",
         "Pendaftaran dan sesi: slot yang dipilih, paket, kehadiran (hadir, izin, alpa), catatan perkembangan dari pelatih.",
         "Pembayaran: nominal, status, dan bukti bayar yang diunggah (foto atau PDF). Nomor kartu tidak pernah kami simpan.",
-        "Pemilik usaha dan pelatih: nama, email, nama usaha, serta pengaturan usaha.",
+        "Pemilik usaha dan pelatih: nama, email, kontak, nama usaha, rekening penerima pembayaran les, serta pengaturan usaha termasuk perhitungan bagi hasil atau gaji pelatih. Bila masuk dengan Google, kami menerima nama dan alamat email dari akun Google tersebut.",
+        "Bukti bayar bisa memuat data yang tercetak di dalamnya, misalnya nama pemilik rekening. Unggah hanya yang diperlukan.",
         "Teknis: catatan akses seperlunya untuk keamanan dan memperbaiki gangguan.",
       ],
     },
@@ -62,6 +63,16 @@ export const privasi: DokumenHukum = {
       ],
     },
     {
+      id: "dasar", judul: "Dasar pemrosesan",
+      isi: ["Kami memproses data pribadi hanya bila ada dasar yang sah menurut UU PDP:"],
+      butir: [
+        "persetujuan, misalnya persetujuan orang tua/wali saat mendaftarkan anak;",
+        "pelaksanaan perjanjian, yaitu pendaftaran les dan langganan KelolaKelas;",
+        "kewajiban hukum, misalnya catatan transaksi untuk pembukuan dan pajak;",
+        "kepentingan yang sah, yaitu menjaga keamanan layanan dan mencegah penyalahgunaan.",
+      ],
+    },
+    {
       id: "tidak", judul: "Yang tidak kami lakukan",
       isi: ["Kami tidak menjual data murid atau pemilik usaha. Kami tidak memakai data murid untuk iklan, dan tidak membagikannya ke pemilik usaha lain. Antar usaha, data dipisahkan oleh aturan akses di database sehingga satu usaha tidak bisa membaca usaha lain."],
     },
@@ -69,11 +80,21 @@ export const privasi: DokumenHukum = {
       id: "pihak-ketiga", judul: "Pihak ketiga yang membantu",
       isi: ["Untuk menjalankan layanan, kami memakai penyedia berikut. Mereka hanya menerima data seperlunya:"],
       butir: [
-        "Supabase: penyimpanan database dan berkas bukti bayar.",
+        "Supabase: akun masuk, penyimpanan database, dan berkas bukti bayar.",
+        "Vercel: menjalankan situs dan aplikasi.",
+        "Google: hanya bila kamu memilih masuk dengan akun Google.",
         "DuitKu: pemrosesan pembayaran langganan (QRIS, virtual account, e-wallet).",
-        "Resend: pengiriman email tagihan dan pengingat.",
+        "Resend: pengiriman email akun, tagihan, undangan, dan pengingat.",
         "WhatsApp: kami hanya menyiapkan pesan siap kirim; pengiriman dilakukan dari akun WhatsApp pemilik usaha atau pengguna sendiri.",
       ],
+    },
+    {
+      id: "luar-negeri", judul: "Penyimpanan di luar Indonesia",
+      isi: ["Sebagian penyedia di atas menyimpan atau memproses data di server di luar Indonesia. Dengan memakai layanan, data dapat dipindahkan ke server tersebut untuk keperluan yang dijelaskan di halaman ini."],
+    },
+    {
+      id: "perangkat", judul: "Penyimpanan di perangkatmu",
+      isi: ["Kami memakai cookie untuk menjaga kamu tetap masuk, dan penyimpanan lokal peramban untuk hal seperti pilihan tema serta catatan pendaftaran di perangkat itu. Kami tidak memakai cookie iklan atau pelacak pihak ketiga. Menghapus data peramban akan menghapusnya."],
     },
     {
       id: "simpan", judul: "Berapa lama data disimpan",
@@ -90,14 +111,22 @@ export const privasi: DokumenHukum = {
         "meminta data dikoreksi bila salah;",
         "meminta data dihapus atau penggunaannya dihentikan, sepanjang tidak bertentangan dengan kewajiban hukum;",
         "menarik persetujuan yang pernah diberikan;",
-        "mendapat salinan data (pemilik usaha bisa mengekspor data murid dan tagihan dalam format CSV kapan saja).",
+        "mendapat salinan data (pemilik usaha bisa mengekspor data murid dan tagihan dalam format CSV kapan saja);",
+        "menunda atau membatasi pemrosesan, mengajukan keberatan, dan menuntut ganti rugi atas pelanggaran sesuai ketentuan hukum.",
+      ],
+    },
+    {
+      id: "permintaan", judul: "Cara mengajukan permintaan",
+      isi: [
+        `Kirim permintaan ke ${EMAIL_KONTAK}, atau ke pemilik usaha tempat les untuk data murid. Sebutkan nama usaha, nama murid atau akun, dan apa yang diminta. Kami dapat memeriksa identitas pengirim lebih dulu.`,
+        "Permintaan akses, koreksi, dan penarikan persetujuan kami tindak lanjuti dalam batas waktu yang ditetapkan UU PDP, yang untuk hal-hal tersebut umumnya 3 x 24 jam. Menarik persetujuan bisa membuat les atau layanan tidak dapat dilanjutkan.",
       ],
     },
     {
       id: "keamanan", judul: "Keamanan",
       isi: [
-        "Koneksi dienkripsi (HTTPS). Data tiap usaha dipisahkan lewat aturan akses di database. Bukti bayar disimpan di penyimpanan privat yang tidak bisa dibuka tanpa izin. Link portal murid memakai kode acak panjang yang tidak bisa ditebak dan bisa dicabut oleh pemilik usaha.",
-        "Tidak ada sistem yang sepenuhnya kebal. Bila terjadi kebocoran yang berisiko bagi kamu, kami akan memberi tahu pihak yang terdampak sesuai ketentuan yang berlaku.",
+        "Koneksi dienkripsi (HTTPS). Data tiap usaha dipisahkan lewat aturan akses di database. Bukti bayar disimpan di penyimpanan privat yang tidak bisa dibuka tanpa izin. Link portal murid memakai kode acak panjang yang tidak bisa ditebak dan bisa diganti kapan saja oleh pemilik usaha dengan link baru yang mematikan link lama.",
+        "Tidak ada sistem yang sepenuhnya kebal. Bila terjadi kegagalan pelindungan data pribadi, kami memberi tahu secara tertulis paling lambat 3 x 24 jam kepada pihak yang terdampak dan lembaga yang berwenang, sesuai UU PDP. Untuk data murid, kami juga memberi tahu pemilik usahanya.",
       ],
     },
     {
@@ -132,8 +161,9 @@ export const syarat: DokumenHukum = {
     {
       id: "akun", judul: "Akun",
       isi: [
+        "Pemilik akun harus berusia minimal 18 tahun atau sudah cakap hukum.",
         "Kamu bertanggung jawab atas keamanan akunmu dan atas semua yang terjadi lewat akun itu. Beri tahu kami bila akunmu dipakai orang lain tanpa izin.",
-        "Informasi yang kamu isi harus benar. Alamat link usaha (misalnya kelolakelas.id/u/nama-usahamu) tidak boleh menyerupai pihak lain atau menyesatkan.",
+        "Informasi yang kamu isi harus benar. Alamat link usaha (misalnya www.kelolakelas.web.id/u/nama-usahamu) tidak boleh menyerupai pihak lain atau menyesatkan.",
       ],
     },
     {
@@ -151,6 +181,7 @@ export const syarat: DokumenHukum = {
       id: "bayar", judul: "Pembayaran dan masa aktif",
       isi: [
         "Langganan dibayar per periode lewat tagihan yang kami terbitkan. Pembayaran lewat DuitKu atau, bila disepakati, transfer bank yang kami aktifkan secara manual. Perpanjangan tidak otomatis memotong rekening kamu.",
+        "Untuk langganan yang masih aktif, pembayaran perpanjangan dibuka mulai 7 hari sebelum masa aktif habis. Biaya admin metode pembayaran, bila ada, ditanggung kamu dan ditampilkan sebelum membayar.",
         "Bayar lebih awal tidak menghanguskan sisa hari: periode baru dimulai dari akhir periode berjalan. Bayar terlambat memulai periode dari tanggal pembayaran.",
         "Pembayaran yang sudah masuk tidak dapat dikembalikan, kecuali ada kesalahan dari pihak kami atau diwajibkan hukum.",
       ],
@@ -163,6 +194,7 @@ export const syarat: DokumenHukum = {
         `Ditangguhkan (${TANGGUH_HARI} hari berikutnya): kamu hanya bisa melihat dan mengekspor data; halaman pendaftaran publik usahamu ditutup sementara.`,
         "Berhenti: akses ditutup dan data diarsipkan. Kamu bisa meminta data diekspor atau dihapus.",
         "Membayar kapan pun sebelum data dihapus mengaktifkan kembali akses.",
+        "Tahapan di atas berlaku untuk langganan berbayar. Bila masa coba habis dan kamu belum pernah berlangganan, akses langsung ditutup.",
       ],
     },
     {
@@ -170,6 +202,8 @@ export const syarat: DokumenHukum = {
       isi: [
         "Data murid dan orang tua yang kamu masukkan tetap milikmu. Kamu bertanggung jawab memastikan punya hak dan persetujuan yang sah untuk memasukkannya, termasuk persetujuan orang tua/wali untuk murid anak.",
         "Kamu bisa mengekspor data murid dan tagihan kapan saja. Cara kami memproses data diatur di Kebijakan Privasi.",
+        "Untuk data murid, kamu adalah pengendali data dan KelolaKelas adalah prosesor data menurut UU PDP. Kami memprosesnya hanya untuk menjalankan layanan sesuai perintahmu, menjaga kerahasiaan dan keamanannya, memberi tahu kamu bila terjadi kebocoran, membantu menjawab permintaan pemilik data, dan menghapusnya atas permintaanmu kecuali hukum mewajibkan disimpan.",
+        "Kamu wajib memberi tahu murid atau orang tua/wali untuk apa data dikumpulkan, dan menanggapi permintaan mereka sesuai UU PDP.",
       ],
     },
     {
@@ -187,6 +221,7 @@ export const syarat: DokumenHukum = {
       isi: [
         "Kami berusaha menjaga layanan tetap berjalan dan datanya aman, tetapi layanan diberikan apa adanya. Tidak ada jaminan bebas gangguan sepanjang waktu.",
         "Sejauh diizinkan hukum, tanggung jawab kami terbatas pada jumlah yang kamu bayarkan untuk langganan dalam 3 bulan terakhir. Hubungan antara kamu dan murid, termasuk keselamatan dan mutu les, sepenuhnya tanggung jawabmu.",
+        "Pembatasan ini tidak menghapus hak atau tanggung jawab yang menurut hukum tidak boleh dibatasi, termasuk akibat kesengajaan atau kelalaian berat kami.",
       ],
     },
     {
@@ -194,7 +229,7 @@ export const syarat: DokumenHukum = {
       isi: [
         "Kamu bisa berhenti kapan saja dengan tidak memperpanjang. Kami dapat menangguhkan atau menutup akun yang melanggar syarat ini, dengan pemberitahuan bila memungkinkan.",
         "Syarat ini bisa diubah. Perubahan penting diberitahukan lewat email atau di dalam aplikasi sebelum berlaku. Memakai layanan setelah itu berarti kamu menerima perubahannya.",
-        "Syarat ini tunduk pada hukum Republik Indonesia.",
+        "Syarat ini tunduk pada hukum Republik Indonesia. Perselisihan diselesaikan lebih dulu lewat musyawarah. Bila tidak selesai, ditempuh jalur hukum yang berlaku di Indonesia.",
       ],
     },
     {

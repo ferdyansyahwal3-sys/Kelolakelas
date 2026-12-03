@@ -198,7 +198,7 @@ export function DaftarWizard({ slug, slot, paket, promo, aturan, promoServer = f
               <ul className="aturan">{syarat.map((a) => <li key={a}>{a}</li>)}</ul>
               <label className="cek">
                 <input type="checkbox" checked={setuju} onChange={(e) => { setSetuju(e.target.checked); bersihkan("setuju"); }} />
-                <span>Saya sudah baca dan setuju dengan syarat dan ketentuan di atas.</span>
+                <span>{kategori === "anak" ? "Saya orang tua/wali anak ini. Saya setuju dengan syarat di atas, dan setuju data anak saya serta data saya diproses untuk keperluan les sesuai" : "Saya setuju dengan syarat di atas, dan setuju data saya diproses untuk keperluan les sesuai"} <a href="/privasi" target="_blank" rel="noopener" className="link">Kebijakan Privasi</a>.</span>
               </label>
               {galat.setuju && <p className="galat">{galat.setuju}</p>}
             </div>
